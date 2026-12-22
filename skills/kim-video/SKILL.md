@@ -1,7 +1,7 @@
 ---
 name: kim-video
 description: "Use whenever the user wants to generate, animate or EDIT a VIDEO clip, or make a photo talk. Triggers: generiere/erstelle ein Video, mach ein Video daraus, animiere dieses Bild, bring das zum Leben, Text-zu-Video, Bild-zu-Video, Reel, Clip, Kurzvideo, Video bearbeiten, Figur austauschen, Kleidung aendern, Hintergrund ersetzen, Lippensynchron, sprechendes Portrait, Avatar, generate/animate/edit a video, make this move, lip sync, talking head. SIX models that differ in price AND in what they can do (one is a talking-portrait specialist) -- ALWAYS ask the user which one they want, explain the options and give a recommendation before generating. Guides Claude through an interactive workflow: detect the mode (text / image / reference), upload reference images, clips and voice tracks via the binary upload flow, collect prompt, format, resolution and duration, warn about per-second cost AND the 1-5 minute wait, call KIMASTERMIND_IMAGES generate_video, then download or display the clip as a native video artifact. Any CUTTING runs on the user's own machine with FFmpeg and Python, never on the server: muxing a voice-over or music under a clip, joining several clips, trimming. The skill ships the script and checks for FFmpeg before promising it. For still IMAGES use the kim-images skill, for SPEECH/text-to-voice use the kim-voice skill. Provider names are never mentioned."
-version: 1.8.1
+version: 1.9.0
 ---
 
 # KIM Video Skill
@@ -44,6 +44,7 @@ So **every time a clip is about to be generated:**
 | `minimax-h3` | 768p, 2K | 7,6 / 12,4 | 38 / 62 | Einziges mit 2K. Lippensynchron und Bearbeitung moeglich |
 | `happyhorse-1.0` | 720p, 1080p | 8,3 / 14,8 | 42 / 74 | Das bisherige Modell. Weder Lip-Sync noch Bearbeitung |
 | `kling-v4.5` | 480p, 1080p | 3,6 / 13,3 | 18 / 67 | Kling 4.5 (Vorschau). **Bis 45 Sekunden am Stueck**, aus Text oder Bild (Anfangs- und Schlussbild). **Ton und Sprache kommen mit**. Keine eigene Tonspur, keine Clip-Bearbeitung. Laeuft als Auftrag |
+| `muse-video-2` | 720p | 2,4 (ab 1.1.2027: 4,8) | 12 (ab 2027: 24) | Meta Muse Video 2. 4 bis 30 s, **mit Ton**. Text, Bild, bis 20 Referenzbilder, **Video bearbeiten und verlaengern**. Laeuft als Auftrag |
 | `omnihuman-1.5` | nur Bild + Tonspur | 16 je Sekunde **Tonspur** | 80 (bei 5 s) | **Sprechendes Portrait.** Ein Bild einer Person plus eine Tonspur unter 13 s, das Video ist so lang wie die Tonspur. Kein Text-zu-Video. Rechenzeit rund 45 bis 60 s je Sekunde Video |
 
 (Several numbers mean: one per resolution, in the order listed. Always verify
@@ -88,6 +89,20 @@ the others:
   3-second clip took almost 2 minutes, long clips take accordingly longer.
   **Never call `generate_video` again for the same clip: that charges again.**
 
+**What to tell the user about `muse-video-2`:**
+
+- Modes `text`, `image` (one opening frame), `reference` (up to 20 images, up to 5
+  mp3/wav tracks) and `extend`. 720p only, 4 to 30 seconds, sound always on, no
+  `seed`.
+- **Edit:** mode `reference` with the clip(s) in `reference_videos` (1 to 5).
+  **Extend:** mode `extend` with exactly one clip; `duration` is the number of NEW
+  seconds, and the result is ONLY the new part -- join it to the original locally.
+- Input clips: 4 to 30 s each, 30 s together, at most 16 MB each, mp4 or mov.
+  **Their seconds are billed on top**: editing or extending a 10 s clip by 5 s of
+  output costs 15 seconds. Say the total before starting.
+- It runs as a **JOB** (Job ID, then `video_status`), about 1.5 to 2 minutes for 4
+  seconds. **Never call `generate_video` again for the same clip.**
+
 **What to tell the user about `omnihuman-1.5`**, a specialist unlike the rest:
 
 - **It does one thing: a person speaks to a voice track.** ONE picture of a person
@@ -127,7 +142,8 @@ the others:
 |---|---|---|
 | Ein Foto spricht zu einer vorgegebenen Stimme (auch ein Foto des Nutzers, auch mit der eigenen Aufnahme) | `minimax-h3-lite`, `minimax-h3-highspeed`, `minimax-h3` oder `omnihuman-1.5` | H3: bis 15 s, 4 bis 7,6 Credits/s, und es bearbeitet auch Clips. OmniHuman: nur dieser eine Zweck, Tonspur unter 13 s, 16 Credits/s und viel laenger in der Rechenzeit. Omni Flash nimmt keine eigene Tonspur |
 | Zwei Personen in einem Bild, eine Tonspur mit beiden Stimmen | `omnihuman-1.5` | Nur ungefaehr: beide bewegen sich, der Zuhoerer reagiert, aber wer spricht, ist nicht sauber getrennt. Eine eigene Stimme je Person gibt es nicht |
-| Einen vorhandenen Clip bearbeiten (Figur, Kleidung, Hintergrund) | die drei H3-Modelle | Nur sie nehmen Referenzvideos |
+| Einen vorhandenen Clip bearbeiten (Figur, Kleidung, Hintergrund) | die drei H3-Modelle oder `muse-video-2` | H3: Clips 2 bis 15 s. Muse: 4 bis 30 s, Eingangssekunden werden mitberechnet |
+| Einen Clip verlaengern | `muse-video-2` | Modus `extend`, liefert nur den neuen Teil |
 | 2K | `minimax-h3` | Das einzige |
 | Ton gleich im Clip, schnell, Hochformat-Reel, bis 15 Sekunden am Stueck | `gemini-omni-flash` | Ton nicht abschaltbar |
 | So wenig Credits wie moeglich: Entwuerfe, viele Clips | `minimax-h3-lite` 480p oder `gemini-omni-flash` 360p | Rund 13 bzw. 12 Credits je 5 Sekunden. Omni bringt Ton mit, Lite kann Lip-Sync |
@@ -280,7 +296,7 @@ hit token limits above ~50-100 KB.
 Gallery and external HTTPS URLs need no upload: pass them straight through.
 For mode `image` pass **exactly one** URL; for `reference` pass 1-9.
 
-### Step V0.6: Video editing and lip sync (H3 models; lip sync also `omnihuman-1.5`)
+### Step V0.6: Video editing and lip sync (H3 models; lip sync also `omnihuman-1.5`; editing also `muse-video-2`)
 
 Both run through mode `reference`, and both need a file the server can reach.
 `reference_videos` and `reference_audios` accept **only HTTPS URLs on
