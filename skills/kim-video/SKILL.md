@@ -1,7 +1,7 @@
 ---
 name: kim-video
 description: "Use whenever the user wants to generate, animate or EDIT a VIDEO clip, or make a photo talk. Triggers: generiere/erstelle ein Video, mach ein Video daraus, animiere dieses Bild, bring das zum Leben, Text-zu-Video, Bild-zu-Video, Reel, Clip, Kurzvideo, Video bearbeiten, Figur austauschen, Kleidung aendern, Hintergrund ersetzen, Lippensynchron, sprechendes Portrait, Avatar, generate/animate/edit a video, make this move, lip sync, talking head. SIX models that differ in price AND in what they can do (one is a talking-portrait specialist) -- ALWAYS ask the user which one they want, explain the options and give a recommendation before generating. Guides Claude through an interactive workflow: detect the mode (text / image / reference), upload reference images, clips and voice tracks via the binary upload flow, collect prompt, format, resolution and duration, warn about per-second cost AND the 1-5 minute wait, call KIMASTERMIND_IMAGES generate_video, then download or display the clip as a native video artifact. Any CUTTING runs on the user's own machine with FFmpeg and Python, never on the server: muxing a voice-over or music under a clip, joining several clips, trimming. The skill ships the script and checks for FFmpeg before promising it. For still IMAGES use the kim-images skill, for SPEECH/text-to-voice use the kim-voice skill. Provider names are never mentioned."
-version: 1.7.1
+version: 1.8.0
 ---
 
 # KIM Video Skill
@@ -43,6 +43,7 @@ So **every time a clip is about to be generated:**
 | `minimax-h3-highspeed` | 768p | 6 | 30 | Schneller als H3, Bildsprache naeher am vollen Modell. Lippensynchron und Bearbeitung moeglich |
 | `minimax-h3` | 768p, 2K | 7,6 / 12,4 | 38 / 62 | Einziges mit 2K. Lippensynchron und Bearbeitung moeglich |
 | `happyhorse-1.0` | 720p, 1080p | 8,3 / 14,8 | 42 / 74 | Das bisherige Modell. Weder Lip-Sync noch Bearbeitung |
+| `kling-v4.5` | 480p, 1080p | 3,6 / 13,3 | 18 / 67 | Kling 4.5 (Vorschau). **Bis 45 Sekunden am Stueck**, aus Text oder Bild (Anfangs- und Schlussbild). **Kein Ton**, kein Lip-Sync, keine Clip-Bearbeitung. Laeuft als Auftrag |
 | `omnihuman-1.5` | nur Bild + Tonspur | 16 je Sekunde **Tonspur** | 80 (bei 5 s) | **Sprechendes Portrait.** Ein Bild einer Person plus eine Tonspur unter 13 s, das Video ist so lang wie die Tonspur. Kein Text-zu-Video. Rechenzeit rund 45 bis 60 s je Sekunde Video |
 
 (Several numbers mean: one per resolution, in the order listed. Always verify
@@ -70,6 +71,18 @@ the others:
 - **Speed:** a 3-second clip at 360p arrived in under 20 seconds, much faster than
   the H3 models. Longer clips and higher resolutions take longer; how much longer
   has not been measured.
+
+**What to tell the user about `kling-v4.5`:**
+
+- Modes `text` and `image` only (opening frame, optional closing frame). No
+  reference mode, no sound, no lip sync, no `seed`.
+- 3 to 45 seconds in one piece. Say the credits for the length before starting:
+  45 seconds in 1080p are about 599 Credits.
+- 480p is the default and meant as a draft; ask before rendering in 1080p.
+- It runs as a **JOB**: `generate_video` answers at once with a Job ID; call
+  `video_status` about every 60 to 90 seconds until the clip is ready. A
+  3-second clip took almost 2 minutes, long clips take accordingly longer.
+  **Never call `generate_video` again for the same clip: that charges again.**
 
 **What to tell the user about `omnihuman-1.5`**, a specialist unlike the rest:
 

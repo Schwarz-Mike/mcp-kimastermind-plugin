@@ -1,7 +1,7 @@
 ---
 name: kim-lernfilm
 description: "Use when the user wants a complete video produced, not a single clip -- a learning film, explainer, course video, tutorial, product film or social clip with several scenes, narration, music and subtitles. Triggers: Lernvideo, Lernfilm, Erklaervideo, Tutorial-Video, Kursvideo, Schulungsvideo, Imagefilm, Produktvideo, Reel mit Sprecher, Video mit mehreren Szenen, Storyboard, mach mir ein Video ueber, learning video, explainer video, course video, tutorial video. Runs the whole chain: questions, local environment check (FFmpeg, Python, Pillow), model choice, storyboard for approval, scene images, narration, clips, music, and then the final cut ON THE USER'S OWN MACHINE with FFmpeg -- the server generates, it does not edit. Expensive -- a minute of finished film costs between roughly 180 and 770 credits depending on the video model, so the model is chosen WITH the user and the budget is named before anything is generated. For ONE clip use kim-video, for speech alone kim-voice, for music alone kim-music."
-version: 1.8.0
+version: 1.9.0
 ---
 
 # KIM Lernfilm Skill
@@ -185,6 +185,7 @@ still zu waehlen heisst, Geld oder Faehigkeiten zu verschenken. Also:
 | `minimax-h3` 768p | 7,6 | 456 | Hoechste Stufe ohne 2K |
 | `minimax-h3` 2K | 12,4 | 744 | 2K, fuer grosse Projektion |
 | `happyhorse-1.0` 720p | 8,33 | 500 | Das bisherige Modell |
+| `kling-v4.5` 480p / 1080p | 3,6 / 13,3 | 216 / 799 | Ohne Ton, bis 45 s am Stueck, laeuft als Auftrag (`video_status`) |
 
 Zahlen immer gegen `list_models` pruefen, nie aus dem Gedaechtnis zitieren.
 
@@ -195,6 +196,7 @@ Zahlen immer gegen `list_models` pruefen, nie aus dem Gedaechtnis zitieren.
 | Lebendigen Ton in den Szenen (Atmosphaere), schnelle Clips, Hochformat | `gemini-omni-flash` 720p | Native Stufe; 1080p/4K nur hochgerechnet |
 | Einen Moderator, der mit der Stimme spricht (Lip-Sync) | ein H3-Modell oder `omnihuman-1.5` | H3: bis 15 s, 4 bis 7,6 Credits/s. OmniHuman: nur Bild + Tonspur unter 13 s, 16 Credits/s, rund 45 bis 60 s Rechenzeit je Sekunde Video. Omni Flash nimmt keine eigene Tonspur. Ablauf in **kim-video**, Step V0.6 |
 | 2K | `minimax-h3` | Das einzige |
+| Lange Einstellungen ueber 15 s ohne Schnitt, 1080p | `kling-v4.5` | Bis 45 s, kein Ton, kein Lip-Sync |
 
 **Was bei `gemini-omni-flash` im Film zu beachten ist:**
 

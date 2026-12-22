@@ -1,7 +1,7 @@
 ---
 name: kim-images
 description: "Use whenever the user wants to generate, edit, restyle, vary or combine an IMAGE, attaches images asking to modify them, references their gallery, or asks about credits. Triggers: generiere/erstelle/bearbeite/aendere ein Bild, mache eine Variante, kombiniere Bilder, im Stil von, Logo, Grafik, Foto, generate/edit/restyle this image; meine Galerie, zeig meine Bilder, Credits/Guthaben. Guides Claude through an interactive workflow: detect attached or gallery reference images first, collect prompt/style/format/quality, recommend suitable models (reference-capable when refs are present), call KIMASTERMIND_IMAGES generate_image with up to 16 reference images, and display results as native image artifacts. For VIDEO clips use the kim-video skill, for SPEECH/text-to-voice use the kim-voice skill. Provider and model names are never mentioned."
-version: 1.3.0
+version: 1.4.0
 ---
 
 # KIM Images Skill
@@ -449,6 +449,7 @@ Call KIMASTERMIND_IMAGES:generate_image with:
 
 Quality mapping per model:
 - nano-banana-pro: 0.5K (Niedrig), 1K (Mittel), 2K (Hoch), 4K (Sehr hoch)
+- nano-banana-3: 1K (2 Credits, the normal choice), 2K (3 Credits), 4K (6 Credits), 8K (19 Credits, only on request)
 - gpt-image-1.5: low, medium, high
 - gpt-image-2: low, medium, high (default medium, up to 4K)
 - gpt-image-2.6-flare / gpt-image-2.6-sunburst: low, medium, high, xhigh, max (default medium, up to 4K).
@@ -533,6 +534,7 @@ Models that support reference images and their limits:
 | gpt-image-2.5-flare  | Marketing-Spezialist   | 16       | newest OpenAI gen, fast, typography, product, transparent bg |
 | gpt-image-2.5-sunburst | Marketing-Spezialist Premium | 16 | highest fidelity, most precise edits, inpainting |
 | gpt-image-2          | (legacy, no label)     | 16       | typography, product, multi-image edit    |
+| nano-banana-3        | Premium-Generator 3    | 14       | newest Google gen, fast, edits, 1K to 8K, from 2 Credits |
 | nano-banana-pro      | Premium-Generator      | 5        | up to 4K, top-tier text rendering        |
 | nano-banana-2        | Premium-Generator      | 5        | fast variant of nano-banana-pro          |
 | gpt-image-1.5        | Kinder-Generator       | 5        | OpenAI image, soft warm tone             |
